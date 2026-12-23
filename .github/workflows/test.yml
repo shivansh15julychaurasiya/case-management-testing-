@@ -3,9 +3,9 @@ name: Spring Boot Tests
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
   test:
@@ -19,7 +19,7 @@ jobs:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
         ports:
-          - 5445:5432
+          - 5432:5432
         options: >-
           --health-cmd "pg_isready -U postgres -d case_management_test"
           --health-interval 10s
@@ -28,7 +28,7 @@ jobs:
 
     env:
       SPRING_PROFILES_ACTIVE: test
-      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5445/case_management_test
+      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/case_management_test
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
 
