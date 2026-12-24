@@ -12,66 +12,59 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.advocate.entity.CaseDetails;
 import com.advocate.service.CaseService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/cases")
 public class CaseController {
 
-    private final CaseService caseService;
+	private final CaseService caseService;
 
-    public CaseController(CaseService caseService) {
-        this.caseService = caseService;
-    }
+	public CaseController(CaseService caseService) {
+		this.caseService = caseService;
+	}
 
-    @GetMapping
-    public ResponseEntity<List<CaseDetails>> getAllCases() {
+	@GetMapping
+	public ResponseEntity<List<CaseDetails>> getAllCases() {
 
-        return ResponseEntity.ok(
-                caseService.getAllCases()
-        );
-    }
+		return ResponseEntity.ok(caseService.getAllCases());
+	}
 
-    @GetMapping("/{id}")
-    public ResponseEntity<CaseDetails> getCaseById(
-            @PathVariable Long id) {
+	@GetMapping("/{id}")
+	public ResponseEntity<CaseDetails> getCaseById(@PathVariable Long id) {
 
-        return caseService.getCaseById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
-    }
+		CaseDetails caseDetails = caseService.getCaseById(id);
 
-    @PostMapping
-    public ResponseEntity<CaseDetails> saveCase(
-            @RequestBody CaseDetails caseDetails) {
+		return ResponseEntity.ok(caseDetails);
+	}
 
-        CaseDetails savedCase =
-                caseService.saveCase(caseDetails);
+	@PostMapping
+	public ResponseEntity<CaseDetails> saveCase(@Valid @RequestBody CaseDetails caseDetails) {
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(savedCase);
-    }
-    
-    @PutMapping("/{id}")
-    public ResponseEntity<CaseDetails> updateCase(@RequestBody CaseDetails caseDetails,@PathVariable Long id){
-    	
-    	CaseDetails result=caseService.updateCase(id, caseDetails);
-    	
-    	return ResponseEntity.ok(result);
-    	
-    	
-    }
-    
+		CaseDetails savedCase = caseService.saveCase(caseDetails);
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteCase(
-            @PathVariable Long id) {
+		return ResponseEntity.status(HttpStatus.CREATED).body(savedCase);
+	}
 
-        caseService.deleteCase(id);
+	@PutMapping("/{id}")
+	public ResponseEntity<CaseDetails> updateCase(@Valid @RequestBody CaseDetails caseDetails, @PathVariable Long id) {
 
-        return ResponseEntity.noContent().build();
-    }
+		CaseDetails result = caseService.updateCase(id, caseDetails);
+
+		return ResponseEntity.ok(result);
+
+	}
+
+	@DeleteMapping("/{id}")
+	public ResponseEntity<Void> deleteCase(@PathVariable Long id) {
+
+		caseService.deleteCase(id);
+
+		return ResponseEntity.noContent().build();
+	}
 }

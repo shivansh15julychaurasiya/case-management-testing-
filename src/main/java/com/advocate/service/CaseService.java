@@ -1,13 +1,14 @@
 package com.advocate.service;
 
 import java.util.List;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 import java.util.Optional;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.advocate.entity.CaseDetails;
+import com.advocate.exception.CaseNotFoundException;
 import com.advocate.repository.CaseRepository;
 
 @Service
@@ -23,8 +24,20 @@ public class CaseService {
         return caseRepository.findAll();
     }
 
-    public Optional<CaseDetails> getCaseById(Long id) {
-        return caseRepository.findById(id);
+
+
+    
+    
+
+
+    
+    
+    public CaseDetails getCaseById(Long id) {
+
+        return caseRepository.findById(id)
+                .orElseThrow(() -> new CaseNotFoundException(
+                        "Case not found with ID: " + id
+                ));
     }
 
     public CaseDetails saveCase(CaseDetails caseDetails) {
