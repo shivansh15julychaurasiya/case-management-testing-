@@ -26,11 +26,7 @@ public class CaseService {
 
 
 
-    
-    
-
-
-    
+  
     
     public CaseDetails getCaseById(Long id) {
 
