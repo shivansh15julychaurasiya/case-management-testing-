@@ -1,6 +1,8 @@
 package com.advocate.service;
 
 import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -32,4 +34,26 @@ public class CaseService {
     public void deleteCase(Long id) {
         caseRepository.deleteById(id);
     }
+    
+    
+ // Update existing case
+    public CaseDetails updateCase(Long id, CaseDetails updatedCase) {
+
+        CaseDetails existingCase = caseRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Case not found with ID: " + id
+                ));
+
+        existingCase.setCaseNumber(updatedCase.getCaseNumber());
+        existingCase.setPetitioner(updatedCase.getPetitioner());
+        existingCase.setStatus(updatedCase.getStatus());
+
+        return caseRepository.save(existingCase);
+    }
+
+    
+
+
+    
 }

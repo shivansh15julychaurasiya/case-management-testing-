@@ -1,6 +1,7 @@
 
 package com.advocate.integration;
 
+import static org.junit.Assert.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -111,4 +112,45 @@ public class CaseIntegrationTest {
         mockMvc.perform(get("/api/cases/" + savedCase.getId()))
             .andExpect(status().isNotFound());
     }
+    
+    
+
+@Test
+void testUpdateCaseIntegration() throws Exception {
+
+    // 1. Insert an existing case into the database
+    CaseDetails caseDetails = new CaseDetails(
+        null,
+        "A123/2026",
+        "Rahul Sharma",
+        "Pending"
+    );
+
+    CaseDetails savedCase = caseRepository.saveAndFlush(caseDetails);
+
+    Long id = savedCase.getId();
+
+    // 2. Call PUT API to update the case
+    mockMvc.perform(put("/api/cases/" + id)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {
+                    "caseNumber": "A123/2026",
+                    "petitioner": "Rahul Sharma",
+                    "status": "Disposed"
+                }
+                """))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.id").value(id))
+        .andExpect(jsonPath("$.caseNumber").value("A123/2026"))
+        .andExpect(jsonPath("$.petitioner").value("Rahul Sharma"))
+        .andExpect(jsonPath("$.status").value("Disposed"));
+
+    // 3. Verify updated case in database
+    CaseDetails updatedCase = caseRepository.findById(id)
+        .orElseThrow();
+
+    assertEquals("Disposed", updatedCase.getStatus());
+}
+
 }

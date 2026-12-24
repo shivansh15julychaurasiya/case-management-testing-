@@ -127,4 +127,42 @@ public class CaseRepositoryTest {
 
         assertTrue(exists);
     }
+    
+
+@Test
+void testUpdateCase() {
+
+    // 1. Create a new case
+    CaseDetails caseDetails = new CaseDetails(
+        null,
+        "A123/2026",
+        "Rahul Sharma",
+        "Pending"
+    );
+
+    // 2. Save the case
+    CaseDetails savedCase = caseRepository.save(caseDetails);
+
+    // 3. Get the generated ID
+    Long id = savedCase.getId();
+
+    // 4. Fetch the existing case
+    CaseDetails existingCase = caseRepository.findById(id)
+        .orElseThrow();
+
+    // 5. Update its status
+    existingCase.setStatus("Disposed");
+
+    // 6. Save the updated case
+    CaseDetails updatedCase = caseRepository.save(existingCase);
+
+    // 7. Fetch again from database
+    CaseDetails result = caseRepository.findById(id)
+        .orElseThrow();
+
+    // 8. Verify updated data
+    assertEquals("Disposed", result.getStatus());
+    assertEquals(id, updatedCase.getId());
+}
+
 }

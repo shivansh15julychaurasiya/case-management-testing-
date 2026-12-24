@@ -137,4 +137,39 @@ public class CaseControllerTest {
 
         verify(caseService, times(1)).deleteCase(1L);
     }
+    
+    
+    
+    @Test
+    void testUpdateCase() throws Exception {
+
+        CaseDetails updatedCase = new CaseDetails(
+            1L,
+            "A123/2026",
+            "Rahul Sharma",
+            "DISPOSED"
+        );
+
+        when(caseService.updateCase(eq(1L), any(CaseDetails.class)))
+            .thenReturn(updatedCase);
+
+        mockMvc.perform(put("/api/cases/1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                        "caseNumber": "A123/2026",
+                        "petitioner": "Rahul Sharma",
+                        "status": "DISPOSED"
+                    }
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.id").value(1))
+            .andExpect(jsonPath("$.status").value("DISPOSED"));
+    }
+    
+    
+    
+    
+    
+    
 }
