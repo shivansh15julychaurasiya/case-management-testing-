@@ -17,6 +17,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.advocate.entity.CaseDetails;
+import com.advocate.exception.CaseNotFoundException;
 import com.advocate.service.CaseService;
 
 @WebMvcTest(CaseController.class)
@@ -65,7 +66,7 @@ public class CaseControllerTest {
         );
 
         when(caseService.getCaseById(1L))
-                .thenReturn(Optional.of(caseDetails));
+                .thenReturn(caseDetails);
 
         mockMvc.perform(get("/api/cases/1"))
                 .andDo(print())
@@ -77,15 +78,21 @@ public class CaseControllerTest {
     }
 
     // 3. CASE NOT FOUND
+
+ 
     @Test
     public void testGetCaseNotFound() throws Exception {
 
         when(caseService.getCaseById(99L))
-                .thenReturn(Optional.empty());
+                .thenThrow(new CaseNotFoundException(
+                        "Case not found with ID: 99"
+                ));
 
         mockMvc.perform(get("/api/cases/99"))
                 .andDo(print())
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message")
+                        .value("Case not found with ID: 99"));
 
         verify(caseService, times(1)).getCaseById(99L);
     }

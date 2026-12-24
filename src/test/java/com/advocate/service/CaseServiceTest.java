@@ -1,8 +1,15 @@
 
 package com.advocate.service;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
 import java.util.List;
@@ -16,6 +23,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.advocate.entity.CaseDetails;
+import com.advocate.exception.CaseNotFoundException;
 import com.advocate.repository.CaseRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -44,32 +52,42 @@ public class CaseServiceTest {
         verify(caseRepository, times(1)).findAll();
     }
 
+
     @Test
     void getCaseById() {
 
         CaseDetails caseDetails = new CaseDetails(
-            1L, "A123/2026", "Rahul Sharma", "Pending"
+                1L, "A123/2026", "Rahul Sharma", "Pending"
         );
 
         when(caseRepository.findById(1L))
-            .thenReturn(Optional.of(caseDetails));
+                .thenReturn(Optional.of(caseDetails));
 
-        Optional<CaseDetails> res = caseService.getCaseById(1L);
+        CaseDetails result = caseService.getCaseById(1L);
 
-        assertTrue(res.isPresent());
-        assertEquals("Rahul Sharma", res.get().getPetitioner());
+        assertNotNull(result);
+        assertEquals("Rahul Sharma", result.getPetitioner());
+        assertEquals("A123/2026", result.getCaseNumber());
     }
-
+    
     @Test
     void getCaseByIdNotFound() {
 
         when(caseRepository.findById(105L))
-            .thenReturn(Optional.empty());
+                .thenReturn(Optional.empty());
 
-        Optional<CaseDetails> res = caseService.getCaseById(105L);
+        CaseNotFoundException exception = assertThrows(
+                CaseNotFoundException.class,
+                () -> caseService.getCaseById(105L)
+        );
 
-        assertFalse(res.isPresent());
+        assertEquals(
+                "Case not found with ID: 105",
+                exception.getMessage()
+        );
     }
+    
+    
 
     @Test
     void testSaveCase() {
